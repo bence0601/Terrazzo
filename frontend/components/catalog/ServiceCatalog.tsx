@@ -9,21 +9,12 @@ import {
 } from "@/data/azure-services";
 import { PROVIDERS } from "@/components/ui/palettes";
 import { TerrazzoButton } from "@/components/ui/TerrazzoButton";
+import { EstimatePanel, type EstimateItem } from "./EstimatePanel";
+import { ServiceIcon } from "./ServiceIcon";
 
 /** Azure blue for the selected category; the lighter sky blue keeps focus rings visible on the dark base. */
 const ACCENT = "#0078D4";
 const FOCUS_RING = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#50a8ec]";
-
-/** Two-letter placeholder icon, e.g. "Azure Cosmos DB" → "CD", "Batch" → "BA". */
-function initials(name: string): string {
-  const words = name
-    .replace(/\(.*?\)/g, "")
-    .replace(/^(Azure|Microsoft)( AI)? /, "")
-    .split(/[\s-]+/)
-    .filter(Boolean);
-  const letters = words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2);
-  return letters.toUpperCase();
-}
 
 function matches(service: AzureService, category: AzureCategoryId, query: string): boolean {
   if (!service.categories.includes(category)) return false;
@@ -34,6 +25,9 @@ function matches(service: AzureService, category: AzureCategoryId, query: string
 export function ServiceCatalog() {
   const [category, setCategory] = useState<AzureCategoryId>(DEFAULT_AZURE_CATEGORY);
   const [query, setQuery] = useState("");
+  const [estimate, setEstimate] = useState<EstimateItem[]>([]);
+  /** Screen-reader confirmation, since the estimate list may be far below the clicked card. */
+  const [announcement, setAnnouncement] = useState("");
   const searchId = useId();
   const headingId = useId();
 
@@ -47,9 +41,18 @@ export function ServiceCatalog() {
   // Runs on every click of "Add to estimate", even one that restarts a running sweep,
   // so the same service can be added several times (as in the Azure calculator).
   const handleSelectService = (service: AzureService) => {
-    // TODO: "Add to estimate" — add `service` to the estimate and open its configuration panel.
-    void service;
+    // TODO: open the service's configuration panel once it exists.
+    setEstimate((items) => [...items, { key: crypto.randomUUID(), service }]);
+    setAnnouncement(`${service.name} added to estimate`);
   };
+
+  const handleRemove = (key: string) => setEstimate((items) => items.filter((item) => item.key !== key));
+
+  // The copy goes right after the original, as in the Azure calculator.
+  const handleDuplicate = (key: string) =>
+    setEstimate((items) =>
+      items.flatMap((item) => (item.key === key ? [item, { key: crypto.randomUUID(), service: item.service }] : [item])),
+    );
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-8 sm:px-6 lg:py-12">
@@ -124,12 +127,7 @@ export function ServiceCatalog() {
                 <li key={service.id} className="flex">
                   <article className="flex w-full flex-col gap-4 border border-white/10 bg-zinc-900 p-4 transition-colors hover:border-[#f3ecdf]/50 hover:bg-zinc-800/70 focus-within:border-[#f3ecdf]/50">
                     <div className="flex items-start gap-4">
-                      <span
-                        aria-hidden="true"
-                        className="flex size-11 shrink-0 items-center justify-center bg-zinc-700 text-sm font-medium tracking-wide text-[#f3ecdf]"
-                      >
-                        {initials(service.name)}
-                      </span>
+                      <ServiceIcon name={service.name} />
                       <div className="min-w-0">
                         <h3 className="font-medium text-[#f3ecdf]">{service.name}</h3>
                         <p className="mt-1 line-clamp-2 text-sm text-zinc-400" title={service.description}>
@@ -156,6 +154,20 @@ export function ServiceCatalog() {
           )}
         </section>
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+
+      {estimate.length > 0 && (
+        <EstimatePanel
+          items={estimate}
+          monthlyTotal={null}
+          onRemove={handleRemove}
+          onDuplicate={handleDuplicate}
+          onClear={() => setEstimate([])}
+        />
+      )}
     </main>
   );
 }
