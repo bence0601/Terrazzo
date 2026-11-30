@@ -1,0 +1,6 @@
+@TerrazzoServer_HostAddress = http://localhost:5280
+
+GET {{TerrazzoServer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
