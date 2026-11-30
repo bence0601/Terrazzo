@@ -17,9 +17,23 @@
   --front: 0%;
 }
 
+/* --tz-focus lets a page swap the ring colour (e.g. Azure blue on /azure). */
 .tz-button:focus-visible {
-  outline: 3px solid #e0b54a;
+  outline: 3px solid var(--tz-focus, #e0b54a);
   outline-offset: 4px;
+}
+
+/* Repeatable buttons fade their terrazzo out before resetting. !important beats
+   the subtle variant's inline opacity. Duration matches REPEAT_FADE_MS. */
+.tz-button[data-phase="fading"] .tz-canvas {
+  opacity: 0 !important;
+  transition: opacity 600ms ease-out;
+}
+
+/* "subtle" variant: the light label sits above the faint terrazzo canvas. */
+.tz-label-raised {
+  position: relative;
+  z-index: 2;
 }
 
 .tz-canvas {
