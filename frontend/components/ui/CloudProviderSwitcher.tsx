@@ -1,41 +1,41 @@
-  // export function CloudProviderSwitcher() {
-  //   return (
+"use client";
+import { PROVIDER_IDS, PROVIDERS, type ProviderId } from "./palettes";
 
-  //       <label className="label">
-  //         AWS
-  //         <input type="checkbox" defaultChecked className="toggle" />
-  //         Azure
-  //       </label>
-  //   );
-  // }
+type CloudProviderSwitcherProps = {
+  value: ProviderId | null;
+  onChange: (provider: ProviderId) => void;
+  className?: string;
+};
 
-  'use client';
-import { useState } from 'react';
-
-export function CloudProviderSwitcher() {
-  const [isAws, setIsAws] = useState(false);
-
+/**
+ * Toggle group: at most one provider is pressed. Native buttons with
+ * aria-pressed, so Tab / Enter / Space work without extra key handling.
+ */
+export function CloudProviderSwitcher({ value, onChange, className = "" }: CloudProviderSwitcherProps) {
   return (
-    <label className="label cursor-pointer gap-3">
-      <span className={`label-text font-medium ${!isAws ? 'text-[#0078D4]' : 'opacity-50'}`}>
-        Azure
-      </span>
-      
-      <input 
-        type="checkbox" 
-        checked={isAws} 
-        onChange={(e) => setIsAws(e.target.checked)}
-        className="toggle"
-        style={{
-          // Ha be van kapcsolva (AWS), narancs; ha ki (Azure), kék
-          backgroundColor: isAws ? '#FF9900' : '#0078D4',
-          borderColor: isAws ? '#FF9900' : '#0078D4',
-        }}
-      />
-      
-      <span className={`label-text font-medium ${isAws ? 'text-[#FF9900]' : 'opacity-50'}`}>
-        AWS
-      </span>
-    </label>
+    <div role="group" aria-label="Cloud provider" className={`flex ${className}`}>
+      {PROVIDER_IDS.map((id, i) => {
+        const { label, accent, accentText } = PROVIDERS[id];
+        const selected = value === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => !selected && onChange(id)}
+            style={selected ? { backgroundColor: accent, borderColor: accent, color: accentText } : undefined}
+            className={`btn relative min-w-28 rounded-none border-2 shadow-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#e0b54a] ${
+              i > 0 ? "-ml-0.5" : ""
+            } ${
+              selected
+                ? "z-[1] font-bold"
+                : "font-medium border-[#f3ecdf]/60 bg-transparent text-[#f3ecdf]/80 hover:border-[#f3ecdf] hover:bg-[#f3ecdf]/10 hover:text-[#f3ecdf]"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
   );
 }

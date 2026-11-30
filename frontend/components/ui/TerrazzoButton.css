@@ -1,0 +1,52 @@
+/*
+ * "Lay terrazzo" sweep for the Start Building button.
+ *
+ * The surface (cream base, settling chips, wet front) is painted on a canvas
+ * by a single requestAnimationFrame loop in TerrazzoButton.tsx. That replaced
+ * ~350 per-chip CSS animations on SVG polygons, which can't be composited and
+ * made the browser repaint the whole SVG on every frame.
+ *
+ * Plain (non-module) stylesheet: the turbopack "*.css" rule in next.config.ts
+ * bypasses CSS Modules, so classes are namespaced with a tz- prefix instead.
+ */
+
+.tz-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --front: 0%;
+}
+
+.tz-button:focus-visible {
+  outline: 3px solid #e0b54a;
+  outline-offset: 4px;
+}
+
+.tz-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Dark copy of the label over the terrazzo, revealed up to the front so the
+   text colour flips exactly where the pour has reached. The cream halo keeps
+   it readable over chips. */
+.tz-ink-label {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #231d18;
+  clip-path: inset(0 calc(100% - var(--front)) 0 0);
+  text-shadow:
+    0 0 2px #f3ecdf,
+    0 0 2px #f3ecdf,
+    0 0 4px #f3ecdf,
+    0 0 8px rgb(243 236 223 / 0.9);
+}

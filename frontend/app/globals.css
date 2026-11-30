@@ -5,6 +5,7 @@
 
 @theme {
   --font-sans: 'Ubuntu', sans-serif;
+  --font-display: var(--font-agaleoz), 'Ubuntu', sans-serif;
   --color-aws: #FF9900;
   --color-azure: #0078D4;
 }
